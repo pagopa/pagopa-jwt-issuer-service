@@ -227,14 +227,14 @@
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "{{PROTOCOL}}{{HOST}}{{BASE_PATH}}/tokens/certificates/testName?validForDays=30",
+					"raw": "{{PROTOCOL}}{{HOST}}{{BASE_PATH}}/tokens/certificates/{{CERT_NAME}}?validForDays=30",
 					"host": [
 						"{{PROTOCOL}}{{HOST}}{{BASE_PATH}}"
 					],
 					"path": [
 						"tokens",
 						"certificates",
-						"testName"
+						"{{CERT_NAME}}"
 					],
 					"query": [
 						{
@@ -267,14 +267,14 @@
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "{{PROTOCOL}}{{HOST}}{{BASE_PATH}}/tokens/certificates/testName?validForDays=100000",
+					"raw": "{{PROTOCOL}}{{HOST}}{{BASE_PATH}}/tokens/certificates/{{CERT_NAME}}?validForDays=100000",
 					"host": [
 						"{{PROTOCOL}}{{HOST}}{{BASE_PATH}}"
 					],
 					"path": [
 						"tokens",
 						"certificates",
-						"testName"
+						"{{CERT_NAME}}"
 					],
 					"query": [
 						{
