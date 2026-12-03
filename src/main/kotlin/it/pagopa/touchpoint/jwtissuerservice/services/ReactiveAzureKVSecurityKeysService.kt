@@ -1,6 +1,7 @@
 package it.pagopa.touchpoint.jwtissuerservice.services
 
 import com.azure.security.keyvault.certificates.CertificateAsyncClient
+import com.azure.security.keyvault.certificates.models.CertificateProperties
 import com.azure.security.keyvault.certificates.models.KeyVaultCertificate
 import com.azure.security.keyvault.secrets.SecretAsyncClient
 import com.azure.security.keyvault.secrets.models.KeyVaultSecret
@@ -69,6 +70,7 @@ class ReactiveAzureKVSecurityKeysService(
 
     fun getCerts(): Flux<KeyVaultCertificate> {
         return certClient
+            // retrieve all certs metadata such as expiration
             .listPropertiesOfCertificateVersions(azureSecretConfig.name)
             .doOnNext {
                 LogTracingUtils.loggerTracingUtils()
@@ -85,10 +87,22 @@ class ReactiveAzureKVSecurityKeysService(
                     .success()
                     .logInfo(logger, "Retrieved Certificate Properties")
             }
+            // filter for only valid certs (enabled and not expired)
             .filter {
                 it.isEnabled && (it.expiresOn == null || it.expiresOn.isAfter(OffsetDateTime.now()))
             }
-            .flatMap {
+            .collectSortedList(
+                compareByDescending<CertificateProperties> { it.expiresOn ?: OffsetDateTime.MIN }
+            )
+            .flatMapMany { Flux.fromIterable(it.take(2)) }
+            /*
+             * retrieve certificate version to get actual cert data (pub key, etc), retrieving the latest 3 valid certs
+             * ordered by expiration date. we will always have 1 valid certs at any moment with a second one that will be created
+             * during key rotation and create an overlap period where both certs are valid.
+             * Service must return both of it to be sure to handle on flight tokens signed with the old key.
+             * token signature is done always with latest valid secret, see SecretAsyncClient.getSecret(azureSecretConfig.name) in getSecret() method.
+             */
+            .concatMap {
                 certClient
                     .getCertificateVersion(azureSecretConfig.name, it.version)
                     .doOnNext { cert ->
