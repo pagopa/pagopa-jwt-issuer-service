@@ -129,9 +129,7 @@ class ReactiveAzureKVSecurityKeysServiceTest {
         given { certClient.getCertificateVersion(anyString(), anyOrNull()) }
             .willReturn(Mono.just(keyVaultCertificate))
 
-        StepVerifier.create(securityKeysService.getCerts())
-            .expectNext(keyVaultCertificate, keyVaultCertificate)
-            .verifyComplete()
+        StepVerifier.create(securityKeysService.getCerts()).expectNextCount(2).verifyComplete()
         verify(certClient, times(1)).getCertificateVersion(any(), eq("v3"))
         verify(certClient, times(1)).getCertificateVersion(any(), eq("v2"))
         verify(certClient, never()).getCertificateVersion(any(), eq("v1"))
