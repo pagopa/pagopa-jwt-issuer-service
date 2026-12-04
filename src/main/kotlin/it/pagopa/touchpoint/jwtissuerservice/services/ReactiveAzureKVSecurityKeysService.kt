@@ -94,11 +94,12 @@ class ReactiveAzureKVSecurityKeysService(
             .collectSortedList(
                 compareByDescending<CertificateProperties> { it.expiresOn ?: OffsetDateTime.MIN }
             )
-            .flatMapMany { Flux.fromIterable(it.take(2)) }
+            .flatMapMany { Flux.fromIterable(it.take(3)) }
             /*
              * retrieve certificate version to get actual cert data (pub key, etc), retrieving the latest 3 valid certs
              * ordered by expiration date. we will always have 1 valid certs at any moment with a second one that will be created
-             * during key rotation and create an overlap period where both certs are valid.
+             * during key rotation and create an overlap period where both certs are valid. Taken 3 here to handle the manual rotation edge case
+             * that can lead to 3 certificates versions to be valid at the same time if done during automatic certification rotation period.
              * Service must return both of it to be sure to handle on flight tokens signed with the old key.
              * token signature is done always with latest valid secret, see SecretAsyncClient.getSecret(azureSecretConfig.name) in getSecret() method.
              */
