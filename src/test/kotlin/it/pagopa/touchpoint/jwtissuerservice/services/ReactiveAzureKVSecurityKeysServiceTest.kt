@@ -110,6 +110,34 @@ class ReactiveAzureKVSecurityKeysServiceTest {
     }
 
     @Test
+    fun `Should get at most the 3 most recent valid certificates`() = runTest {
+        // pre-conditions
+        val startTime = OffsetDateTime.now()
+        val props =
+            (1..4).map { i ->
+                mock(CertificateProperties::class.java).also {
+                    given { it.isEnabled }.willReturn(true)
+                    given { it.expiresOn }.willReturn(startTime.plusHours(i.toLong()))
+                    given { it.createdOn }.willReturn(startTime.minusDays(10L))
+                    given { it.version }.willReturn("v$i")
+                }
+            }
+        val keyVaultCertificate = mock(KeyVaultCertificate::class.java)
+
+        given { certClient.listPropertiesOfCertificateVersions(any()) }
+            .willReturn(azureTestUtils.getCertificatePropertiesPagedFlux(props))
+        given { certClient.getCertificateVersion(anyString(), anyOrNull()) }
+            .willReturn(Mono.just(keyVaultCertificate))
+
+        StepVerifier.create(securityKeysService.getCerts()).expectNextCount(3).verifyComplete()
+
+        verify(certClient, times(1)).getCertificateVersion(any(), eq("v4"))
+        verify(certClient, times(1)).getCertificateVersion(any(), eq("v3"))
+        verify(certClient, times(1)).getCertificateVersion(any(), eq("v2"))
+        verify(certClient, never()).getCertificateVersion(any(), eq("v1"))
+    }
+
+    @Test
     fun `Should get all certificates that do not throw error`() = runTest {
         // pre-conditions
         val certProperties1 = mock(CertificateProperties::class.java)

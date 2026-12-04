@@ -1,332 +1,332 @@
 {
-	"info": {
-		"_postman_id": "3bcd30fd-5f4d-4181-bb76-ae3a1f128c23",
-		"name": "JWT token issuer service",
-		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-		"_exporter_id": "36392360"
-	},
-	"item": [
-		{
-			"name": "Create new token",
-			"event": [
-				{
-					"listen": "test",
-					"script": {
-						"exec": [
-							" pm.test(\"POST tokens should return 200 with a valid token\", function () {",
-							"    pm.response.to.have.status(200);",
-							"    const responseJson = pm.response.json();",
-							"    const token = responseJson.token;",
-							"    pm.expect(token).to.be.a(\"string\");",
-							"    const tokenParts = token.split(\".\");",
-							"    const header = JSON.parse(atob(tokenParts[0]));",
-							"    const payload = JSON.parse(atob(tokenParts[1]));",
-							"    pm.expect(header.kid).to.be.a(\"string\");",
-							"    pm.expect(header.alg).to.be.a(\"string\");",
-							"    pm.expect(payload.aud).to.be.eq(\"audience\");",
-							"    pm.expect(payload.iss).to.be.a(\"string\");",
-							"    pm.expect(payload.customClaim1).to.be.eq(\"value1\");",
-							"    pm.expect(payload.customClaim2).to.be.eq(\"value2\");",
-							"    const expiration = payload.exp;",
-							"    const issuedAt = payload.iat;",
-							"    pm.expect(expiration - issuedAt).to.be.eq(30);",
-							"});",
-							""
-						],
-						"type": "text/javascript",
-						"packages": {}
-					}
-				}
-			],
-			"request": {
-				"method": "POST",
-				"header": [
-					{
-						"key": "x-api-key",
-						"value": "{{API-KEY}}",
-						"type": "text"
-					}
-				],
-				"body": {
-					"mode": "raw",
-					"raw": "{\n    \"audience\": \"audience\",\n    \"duration\": 30,\n    \"privateClaims\": {\n        \"customClaim1\": \"value1\",\n        \"customClaim2\": \"value2\"\n    }\n}",
-					"options": {
-						"raw": {
-							"language": "json"
-						}
-					}
-				},
-				"url": {
-					"raw": "{{PROTOCOL}}{{HOST}}{{BASE_PATH}}/tokens",
-					"host": [
-						"{{PROTOCOL}}{{HOST}}{{BASE_PATH}}"
-					],
-					"path": [
-						"tokens"
-					]
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "Create new token - 401 missing api key",
-			"event": [
-				{
-					"listen": "test",
-					"script": {
-						"exec": [
-							" pm.test(\"POST tokens should return 401 - missing api key\", function () {",
-							"    pm.response.to.have.status(401);",
-							"});",
-							""
-						],
-						"type": "text/javascript",
-						"packages": {}
-					}
-				}
-			],
-			"request": {
-				"method": "POST",
-				"header": [],
-				"body": {
-					"mode": "raw",
-					"raw": "{\n    \"audience\": \"audience\",\n    \"duration\": 30,\n    \"privateClaims\": {\n        \"customClaim1\": \"value1\",\n        \"customClaim2\": \"value2\"\n    }\n}",
-					"options": {
-						"raw": {
-							"language": "json"
-						}
-					}
-				},
-				"url": {
-					"raw": "{{PROTOCOL}}{{HOST}}{{BASE_PATH}}/tokens",
-					"host": [
-						"{{PROTOCOL}}{{HOST}}{{BASE_PATH}}"
-					],
-					"path": [
-						"tokens"
-					]
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "Create new token - 401 invali api key",
-			"event": [
-				{
-					"listen": "test",
-					"script": {
-						"exec": [
-							" pm.test(\"POST tokens should return 401 - invalid api key\", function () {",
-							"    pm.response.to.have.status(401);",
-							"});",
-							""
-						],
-						"type": "text/javascript",
-						"packages": {}
-					}
-				}
-			],
-			"request": {
-				"method": "POST",
-				"header": [
-					{
-						"key": "x-api-key",
-						"value": "invalid-key",
-						"type": "text"
-					}
-				],
-				"body": {
-					"mode": "raw",
-					"raw": "{\n    \"audience\": \"audience\",\n    \"duration\": 30,\n    \"privateClaims\": {\n        \"customClaim1\": \"value1\",\n        \"customClaim2\": \"value2\"\n    }\n}",
-					"options": {
-						"raw": {
-							"language": "json"
-						}
-					}
-				},
-				"url": {
-					"raw": "{{PROTOCOL}}{{HOST}}{{BASE_PATH}}/tokens",
-					"host": [
-						"{{PROTOCOL}}{{HOST}}{{BASE_PATH}}"
-					],
-					"path": [
-						"tokens"
-					]
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "Retrieve keys",
-			"event": [
-				{
-					"listen": "test",
-					"script": {
-						"exec": [
-							" pm.test(\"GET tokens/keys should return 200 with valid keys\", function () {",
-							"    pm.response.to.have.status(200);",
-							"    const responseJson = pm.response.json();",
-							"    pm.expect(responseJson.keys.length > 0).to.be.true;",
-							"    const key = responseJson.keys[0];",
-							"    pm.expect(key.alg).to.be.a(\"string\");",
-							"    pm.expect(key.kty).to.be.a(\"string\");",
-							"    pm.expect(key.use).to.be.a(\"string\");",
-							"    pm.expect(key.x).to.be.a(\"string\");",
-							"    pm.expect(key.y).to.be.a(\"string\");",
-							"    pm.expect(key.crv).to.be.a(\"string\");",
-							"    pm.expect(key.kid).to.be.a(\"string\");",
-							"",
-							"});",
-							""
-						],
-						"type": "text/javascript",
-						"packages": {}
-					}
-				}
-			],
-			"request": {
-				"method": "GET",
-				"header": [],
-				"url": {
-					"raw": "{{PROTOCOL}}{{HOST}}{{BASE_PATH}}/tokens/keys",
-					"host": [
-						"{{PROTOCOL}}{{HOST}}{{BASE_PATH}}"
-					],
-					"path": [
-						"tokens",
-						"keys"
-					]
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "Retrieve certificate",
-			"event": [
-				{
-					"listen": "test",
-					"script": {
-						"exec": [
-							" pm.test(\"GET tokens/certificates/{certificateName} should return 200 with valid certificate\", function () {",
-							"    pm.response.to.have.status(200);",
-							"    const responseJson = pm.response.json();",
-							"    pm.expect(responseJson.id).to.be.a(\"string\");",
-							"    pm.expect(responseJson.name).to.be.a(\"string\");",
-							"    pm.expect(responseJson.notBefore).to.be.a(\"string\");",
-							"    pm.expect(responseJson.expirationDate).to.be.a(\"string\");",
-							"    pm.expect(responseJson.updated).to.be.a(\"string\");",
-							"});",
-							""
-						],
-						"type": "text/javascript",
-						"packages": {}
-					}
-				}
-			],
-			"request": {
-				"method": "GET",
-				"header": [],
-				"url": {
-					"raw": "{{PROTOCOL}}{{HOST}}{{BASE_PATH}}/tokens/certificates/testName?validForDays=30",
-					"host": [
-						"{{PROTOCOL}}{{HOST}}{{BASE_PATH}}"
-					],
-					"path": [
-						"tokens",
-						"certificates",
-						"testName"
-					],
-					"query": [
-						{
-							"key": "validForDays",
-							"value": "30"
-						}
-					]
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "Retrieve certificate - 404 no certificate valid for the requested days",
-			"event": [
-				{
-					"listen": "test",
-					"script": {
-						"exec": [
-							" pm.test(\"GET tokens/certificates/{certificateName} should return 404 when validForDays is too high\", function () {",
-							"    pm.response.to.have.status(404);",
-							"});",
-							""
-						],
-						"type": "text/javascript",
-						"packages": {}
-					}
-				}
-			],
-			"request": {
-				"method": "GET",
-				"header": [],
-				"url": {
-					"raw": "{{PROTOCOL}}{{HOST}}{{BASE_PATH}}/tokens/certificates/testName?validForDays=100000",
-					"host": [
-						"{{PROTOCOL}}{{HOST}}{{BASE_PATH}}"
-					],
-					"path": [
-						"tokens",
-						"certificates",
-						"testName"
-					],
-					"query": [
-						{
-							"key": "validForDays",
-							"value": "100000"
-						}
-					]
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "Well known",
-			"event": [
-				{
-					"listen": "test",
-					"script": {
-						"exec": [
-							" pm.test(\"GET tokens/.well-known/openid-configuration should return 200 with valid config\", function () {",
-							"    pm.response.to.have.status(200);",
-							"    const responseJson = pm.response.json();",
-							"    // Check it's an object and contains expected OpenID config fields",
-							"    pm.expect(responseJson).to.be.an(\"object\");",
-							"    pm.expect(responseJson).to.have.property(\"issuer\");",
-							"    pm.expect(responseJson).to.have.property(\"jwks_uri\");",
-							"    ",
-							"    pm.expect(responseJson.jwks_uri).to.be.a(\"string\").and.to.include(\"/tokens/keys\");",
-							"    pm.expect(responseJson.issuer).to.be.a(\"string\").and.to.include(\"jwt-issuer-service\");",
-							"",
-							"});",
-							""
-						],
-						"type": "text/javascript",
-						"packages": {}
-					}
-				}
-			],
-			"request": {
-				"method": "GET",
-				"header": [],
-				"url": {
-					"raw": "{{PROTOCOL}}{{HOST}}{{BASE_PATH}}/.well-known/openid-configuration",
-					"host": [
-						"{{PROTOCOL}}{{HOST}}{{BASE_PATH}}"
-					],
-					"path": [
-						".well-known",
-						"openid-configuration"
-					]
-				}
-			},
-			"response": []
-		}
-	]
+  "info": {
+    "_postman_id": "3bcd30fd-5f4d-4181-bb76-ae3a1f128c23",
+    "name": "JWT token issuer service",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "36392360"
+  },
+  "item": [
+    {
+      "name": "Create new token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              " pm.test(\"POST tokens should return 200 with a valid token\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const responseJson = pm.response.json();",
+              "    const token = responseJson.token;",
+              "    pm.expect(token).to.be.a(\"string\");",
+              "    const tokenParts = token.split(\".\");",
+              "    const header = JSON.parse(atob(tokenParts[0]));",
+              "    const payload = JSON.parse(atob(tokenParts[1]));",
+              "    pm.expect(header.kid).to.be.a(\"string\");",
+              "    pm.expect(header.alg).to.be.a(\"string\");",
+              "    pm.expect(payload.aud).to.be.eq(\"audience\");",
+              "    pm.expect(payload.iss).to.be.a(\"string\");",
+              "    pm.expect(payload.customClaim1).to.be.eq(\"value1\");",
+              "    pm.expect(payload.customClaim2).to.be.eq(\"value2\");",
+              "    const expiration = payload.exp;",
+              "    const issuedAt = payload.iat;",
+              "    pm.expect(expiration - issuedAt).to.be.eq(30);",
+              "});",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{API-KEY}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"audience\": \"audience\",\n    \"duration\": 30,\n    \"privateClaims\": {\n        \"customClaim1\": \"value1\",\n        \"customClaim2\": \"value2\"\n    }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{PROTOCOL}}{{HOST}}{{BASE_PATH}}/tokens",
+          "host": [
+            "{{PROTOCOL}}{{HOST}}{{BASE_PATH}}"
+          ],
+          "path": [
+            "tokens"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create new token - 401 missing api key",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              " pm.test(\"POST tokens should return 401 - missing api key\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"audience\": \"audience\",\n    \"duration\": 30,\n    \"privateClaims\": {\n        \"customClaim1\": \"value1\",\n        \"customClaim2\": \"value2\"\n    }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{PROTOCOL}}{{HOST}}{{BASE_PATH}}/tokens",
+          "host": [
+            "{{PROTOCOL}}{{HOST}}{{BASE_PATH}}"
+          ],
+          "path": [
+            "tokens"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create new token - 401 invali api key",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              " pm.test(\"POST tokens should return 401 - invalid api key\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "invalid-key",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"audience\": \"audience\",\n    \"duration\": 30,\n    \"privateClaims\": {\n        \"customClaim1\": \"value1\",\n        \"customClaim2\": \"value2\"\n    }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{PROTOCOL}}{{HOST}}{{BASE_PATH}}/tokens",
+          "host": [
+            "{{PROTOCOL}}{{HOST}}{{BASE_PATH}}"
+          ],
+          "path": [
+            "tokens"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Retrieve keys",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              " pm.test(\"GET tokens/keys should return 200 with valid keys\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const responseJson = pm.response.json();",
+              "    pm.expect(responseJson.keys.length > 0).to.be.true;",
+              "    const key = responseJson.keys[0];",
+              "    pm.expect(key.alg).to.be.a(\"string\");",
+              "    pm.expect(key.kty).to.be.a(\"string\");",
+              "    pm.expect(key.use).to.be.a(\"string\");",
+              "    pm.expect(key.x).to.be.a(\"string\");",
+              "    pm.expect(key.y).to.be.a(\"string\");",
+              "    pm.expect(key.crv).to.be.a(\"string\");",
+              "    pm.expect(key.kid).to.be.a(\"string\");",
+              "",
+              "});",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{PROTOCOL}}{{HOST}}{{BASE_PATH}}/tokens/keys",
+          "host": [
+            "{{PROTOCOL}}{{HOST}}{{BASE_PATH}}"
+          ],
+          "path": [
+            "tokens",
+            "keys"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Retrieve certificate",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              " pm.test(\"GET tokens/certificates/{certificateName} should return 200 with valid certificate\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const responseJson = pm.response.json();",
+              "    pm.expect(responseJson.id).to.be.a(\"string\");",
+              "    pm.expect(responseJson.name).to.be.a(\"string\");",
+              "    pm.expect(responseJson.notBefore).to.be.a(\"string\");",
+              "    pm.expect(responseJson.expirationDate).to.be.a(\"string\");",
+              "    pm.expect(responseJson.updated).to.be.a(\"string\");",
+              "});",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{PROTOCOL}}{{HOST}}{{BASE_PATH}}/tokens/certificates/{{CERT_NAME}}?validForDays=2",
+          "host": [
+            "{{PROTOCOL}}{{HOST}}{{BASE_PATH}}"
+          ],
+          "path": [
+            "tokens",
+            "certificates",
+            "{{CERT_NAME}}"
+          ],
+          "query": [
+            {
+              "key": "validForDays",
+              "value": "2"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Retrieve certificate - 404 no certificate valid for the requested days",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              " pm.test(\"GET tokens/certificates/{certificateName} should return 404 when validForDays is too high\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{PROTOCOL}}{{HOST}}{{BASE_PATH}}/tokens/certificates/{{CERT_NAME}}?validForDays=100000",
+          "host": [
+            "{{PROTOCOL}}{{HOST}}{{BASE_PATH}}"
+          ],
+          "path": [
+            "tokens",
+            "certificates",
+            "{{CERT_NAME}}"
+          ],
+          "query": [
+            {
+              "key": "validForDays",
+              "value": "100000"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Well known",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              " pm.test(\"GET tokens/.well-known/openid-configuration should return 200 with valid config\", function () {",
+              "    pm.response.to.have.status(200);",
+              "    const responseJson = pm.response.json();",
+              "    // Check it's an object and contains expected OpenID config fields",
+              "    pm.expect(responseJson).to.be.an(\"object\");",
+              "    pm.expect(responseJson).to.have.property(\"issuer\");",
+              "    pm.expect(responseJson).to.have.property(\"jwks_uri\");",
+              "    ",
+              "    pm.expect(responseJson.jwks_uri).to.be.a(\"string\").and.to.include(\"/tokens/keys\");",
+              "    pm.expect(responseJson.issuer).to.be.a(\"string\").and.to.include(\"jwt-issuer-service\");",
+              "",
+              "});",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{PROTOCOL}}{{HOST}}{{BASE_PATH}}/.well-known/openid-configuration",
+          "host": [
+            "{{PROTOCOL}}{{HOST}}{{BASE_PATH}}"
+          ],
+          "path": [
+            ".well-known",
+            "openid-configuration"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
 }
